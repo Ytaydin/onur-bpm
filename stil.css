@@ -48,7 +48,11 @@ footer .btn{flex:1;min-height:58px;font-size:18px}
 .lens{display:flex;gap:8px}
 .len{flex:1;min-height:68px;font-size:26px}
 .loops{margin-top:8px}
-.loop{flex:1;min-height:60px;font-size:18px;padding:8px 6px}
+.loop{flex:1;min-height:56px;font-size:19px}
+.gapb{flex:1;min-height:60px;padding:6px 2px;line-height:1.25}
+.gapb span{display:block}
+.stopbar{padding:0 16px}
+.stopbar .btn{margin:0 0 12px}
 .dots.quiet{opacity:.4}
 .edit{padding:0 16px 32px}
 .lab{display:block;color:var(--d);font-size:14px;margin-top:16px}
