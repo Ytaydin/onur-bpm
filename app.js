@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { Meter, ClickPlan, TapTempo, Store, Song, ROOT, newId } = Core, Eng = Ses.Engine;
-  const VERSION = '1.1 (iPhone)', KEY = 'onurbpm.data', KMIX = 'onurbpm.mix', LENGTHS = [2, 4, 8, 16, 0];
+  const VERSION = '1.2 (iPhone)', KEY = 'onurbpm.data', KMIX = 'onurbpm.mix', LENGTHS = [2, 4, 8, 16, 0, -2]; // 0: sürekli · -2: 2 ölçü çal, 2 ölçü sus
   const root = document.getElementById('app'), layer = document.getElementById('layer');
 
   // ---------- küçük yardımcılar
@@ -201,24 +201,26 @@
     if (!s) { stack.pop(); return refresh(); }
     const n = Song.intervals(s).length, dots = [];
     for (let i = 0; i < Math.min(n, 16); i++) dots.push(h('i'));
+    const dotBox = h('div', { class: 'dots', 'aria-hidden': 'true' }, dots);
     const counter = h('div', { class: 'cnt' }, '\u00a0');
     const lit = k => dots.forEach((d, i) => d.classList.toggle('on', i === k));
     const stopB = btn('❚❚   Durdur', 'red big', () => { Eng.stop(); idle(); }, { hidden: true });
     let my;
-    const rest = () => { lit(-1); counter.textContent = '\u00a0'; vis(stopB, false); wake(false); };
-    const lens = LENGTHS.map(b => btn(b ? String(b) : 'Sürekli', b ? 'len' : 'big', () => play(b)));
+    const rest = () => { lit(-1); dotBox.classList.remove('quiet'); counter.textContent = '\u00a0'; vis(stopB, false); wake(false); };
+    const lens = LENGTHS.map(b => btn(b > 0 ? String(b) : b ? '2 çal · 2 sus' : 'Sürekli', b > 0 ? 'len' : 'loop', () => play(b)));
     const mark = () => LENGTHS.forEach((b, i) => { lens[i].classList.toggle('sel', b === store.lastBars); lens[i].setAttribute('aria-pressed', b === store.lastBars); });
     function play(bars) {
       if (store.lastBars !== bars) { store.lastBars = bars; store.save(); }
-      mark(); lit(-1); counter.textContent = '\u00a0'; vis(stopB, bars === 0); wake(true);
+      mark(); lit(-1); dotBox.classList.remove('quiet'); counter.textContent = '\u00a0'; vis(stopB, bars <= 0); wake(true);
       idle = () => { if (my === gen) rest(); };
       const plan = new ClickPlan(Song.intervals(s));
+      if (bars === -2) plan.gap(2, 2);
       Eng.start(plan, bars, idle);
       const tok = Eng.token;
       (function tick() {
         if (my !== gen || tok !== Eng.token) return;
         const k = Eng.current();
-        if (k >= 0) { lit(k % n); counter.textContent = 'ölçü ' + (Math.floor(k / n) + 1) + '   ·   vuruş ' + (k % n + 1); }
+        if (k >= 0) { lit(k % n); const quiet = !plan.audible(k); dotBox.classList.toggle('quiet', quiet); counter.textContent = (quiet ? 'sessiz   ·   ' : '') + 'ölçü ' + (Math.floor(k / n) + 1) + '   ·   vuruş ' + (k % n + 1); }
         requestAnimationFrame(tick);
       })();
     }
@@ -237,8 +239,8 @@
       h('main', { class: 'play' }, h('div', { class: 'bpm' }, fmtBpm(s.bpm)),
         h('div', { class: 'unit' }, 'BPM  ·  ' + Song.meterText(s) + (s.den === 8 ? (s.big ? '  ·  büyük vuruş' : '  ·  sekizlik') : '')),
         s.note.trim() && h('div', { class: 'note' }, s.note.trim()),
-        h('div', { class: 'dots', 'aria-hidden': 'true' }, dots), counter, mode, h('div', { class: 'grow' }),
-        h('div', { class: 'q' }, 'Kaç ölçü çalsın?'), h('div', { class: 'lens' }, lens.slice(0, 4)), lens[4], stopB));
+        dotBox, counter, mode, h('div', { class: 'grow' }),
+        h('div', { class: 'q' }, 'Kaç ölçü çalsın?'), h('div', { class: 'lens' }, lens.slice(0, 4)), h('div', { class: 'lens loops' }, lens.slice(4)), stopB));
     my = gen; idle = () => { if (my === gen) rest(); };
     if (auto) play(store.lastBars);
   }

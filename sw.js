@@ -1,5 +1,5 @@
 /* İnternetsiz çalışma. Yeni sürüm yayınlarken SURUM'u artır; telefon bir sonraki açılışta yenisini kullanır, liste silinmez. */
-const SURUM = 'onurbpm-1.1-1';
+const SURUM = 'onurbpm-1.2-1';
 const FILES = ['./', 'stil.css', 'core.js', 'ses.js', 'app.js', 'manifest.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SURUM)
   .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

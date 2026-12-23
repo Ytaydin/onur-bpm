@@ -38,6 +38,9 @@
       this.barSec = t;
     }
     timeOf(k) { return Math.floor(k / this.n) * this.barSec + this.cum[k % this.n]; }
+    /** 2 çal · 2 sus: on ölçü duyulur, off ölçü susar; sayım hiç durmaz. */
+    gap(on, off) { this.on = on; this.off = off; return this; }
+    audible(k) { return !this.off || Math.floor(k / this.n) % (this.on + this.off) < this.on; }
     accent(k) { return k % this.n === 0; }
     clickAt(t) {
       if (t < 0) return -1;
@@ -130,7 +133,7 @@
         nf.push({ id: str(j.id), name: str(j.name), parent: j.parent != null ? str(j.parent) : null, songs: ids });
       }
       this.songs = ns; this.folders = nf;
-      this.lastBars = [0, 2, 4, 8, 16].includes(o.lastBars) ? o.lastBars : 4;
+      this.lastBars = [-2, 0, 2, 4, 8, 16].includes(o.lastBars) ? o.lastBars : 4;
       this.ensureRoot();
       for (const f of this.folders) {
         if (f.id === ROOT) { f.parent = null; continue; }

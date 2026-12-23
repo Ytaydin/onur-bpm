@@ -28,6 +28,7 @@
     get end() { return this.total === Infinity ? Infinity : this.at(this.total - 1) + 0.05; }
     feed(limit) {
       while (this.k < this.total && this.at(this.k) < limit) {
+        if (!this.plan.audible(this.k)) { this.k++; continue; }
         const s = this.ctx.createBufferSource();
         s.buffer = this.plan.accent(this.k) ? this.acc : this.nor;
         s.connect(this.out); s.start(this.at(this.k)); this.k++;

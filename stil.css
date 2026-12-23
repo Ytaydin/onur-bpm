@@ -47,6 +47,9 @@ footer .btn{flex:1;min-height:58px;font-size:18px}
 .q{color:var(--d);font-size:15px;margin-bottom:8px}
 .lens{display:flex;gap:8px}
 .len{flex:1;min-height:68px;font-size:26px}
+.loops{margin-top:8px}
+.loop{flex:1;min-height:60px;font-size:18px;padding:8px 6px}
+.dots.quiet{opacity:.4}
 .edit{padding:0 16px 32px}
 .lab{display:block;color:var(--d);font-size:14px;margin-top:16px}
 .lab>span{display:block;padding:0 2px 6px}
