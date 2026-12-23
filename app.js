@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const { Meter, ClickPlan, TapTempo, Store, Song, ROOT, newId } = Core, Eng = Ses.Engine;
-  const VERSION = '1.3 (iPhone)', KEY = 'onurbpm.data', KMIX = 'onurbpm.mix', LENGTHS = [2, 4, 8, 16, 0, -1, -2, -3, -4]; // 0: sürekli · eksi: dolu/boş ölçü
-  const GAPS = { '-1': [1, 3], '-2': [2, 2], '-3': [3, 1], '-4': [4, 4] };
+  const VERSION = '1.4 (iPhone)', KEY = 'onurbpm.data', KMIX = 'onurbpm.mix', LENGTHS = [2, 4, 8, 16, 0, -1, -2, -3, -4, -5, -6]; // 0: sürekli · eksi: dolu/boş ölçü
+  const GAPS = { '-1': [1, 3], '-2': [2, 2], '-3': [3, 1], '-4': [4, 4], '-5': [2, 6], '-6': [1, 7] };
   const root = document.getElementById('app'), layer = document.getElementById('layer');
 
   // ---------- küçük yardımcılar
@@ -209,7 +209,7 @@
     let my;
     const rest = () => { lit(-1); dotBox.classList.remove('quiet'); counter.textContent = '\u00a0'; vis(stopB, false); wake(false); };
     const lens = LENGTHS.map(b => b < 0
-      ? btn([h('span', {}, GAPS[b][0] + ' dolu'), h('span', {}, GAPS[b][1] + ' boş')], 'gapb', () => play(b))
+      ? btn(GAPS[b][0] + '\u00a0dolu ' + GAPS[b][1] + '\u00a0boş', 'gapb', () => play(b))
       : btn(b ? String(b) : 'Sürekli', b ? 'len' : 'loop', () => play(b)));
     const mark = () => LENGTHS.forEach((b, i) => { lens[i].classList.toggle('sel', b === store.lastBars); lens[i].setAttribute('aria-pressed', b === store.lastBars); });
     function play(bars) {
@@ -243,7 +243,7 @@
         h('div', { class: 'unit' }, 'BPM  ·  ' + Song.meterText(s) + (s.den === 8 ? (s.big ? '  ·  büyük vuruş' : '  ·  sekizlik') : '')),
         s.note.trim() && h('div', { class: 'note' }, s.note.trim()),
         dotBox, counter, mode, h('div', { class: 'grow' }),
-        h('div', { class: 'q' }, 'Kaç ölçü çalsın?'), h('div', { class: 'lens' }, lens.slice(0, 4)), h('div', { class: 'lens loops' }, lens[4]), h('div', { class: 'lens loops' }, lens.slice(5))),
+        h('div', { class: 'q' }, 'Kaç ölçü çalsın?'), h('div', { class: 'lens' }, lens.slice(0, 4)), h('div', { class: 'lens loops' }, lens[4]), h('div', { class: 'lens loops' }, lens.slice(5, 8)), h('div', { class: 'lens loops' }, lens.slice(8))),
       h('div', { class: 'stopbar' }, stopB));
     my = gen; idle = () => { if (my === gen) rest(); };
     if (auto) play(store.lastBars);

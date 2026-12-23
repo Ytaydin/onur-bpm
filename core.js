@@ -133,7 +133,7 @@
         nf.push({ id: str(j.id), name: str(j.name), parent: j.parent != null ? str(j.parent) : null, songs: ids });
       }
       this.songs = ns; this.folders = nf;
-      this.lastBars = [-4, -3, -2, -1, 0, 2, 4, 8, 16].includes(o.lastBars) ? o.lastBars : 4;
+      this.lastBars = [-6, -5, -4, -3, -2, -1, 0, 2, 4, 8, 16].includes(o.lastBars) ? o.lastBars : 4;
       this.ensureRoot();
       for (const f of this.folders) {
         if (f.id === ROOT) { f.parent = null; continue; }
